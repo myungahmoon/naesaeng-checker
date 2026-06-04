@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>생활기록부 점검 시스템 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface2: #f8f9fb;
+  --border: #e2e6ea;
+  --border2: #c8cfd8;
+  --primary: #1a56db;
+  --primary-light: #e8f0fe;
+  --primary-dark: #1341b0;
+  --success: #057a55;
+  --success-light: #def7ec;
+  --warn: #b45309;
+  --warn-light: #fef3c7;
+  --danger: #c81e1e;
+  --danger-light: #fde8e8;
+  --text: #111827;
+  --text2: #374151;
+  --text3: #6b7280;
+  --text4: #9ca3af;
+  --sidebar-w: 260px;
+  --header-h: 60px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.header {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--primary);
+}
+.header-logo .badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.5px;
+}
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.role-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid;
+}
+.role-badge.teacher { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+.role-badge.manager { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.role-badge.office { background: #faf5ff; color: #7c3aed; border-color: #ddd6fe; }
+.school-name { font-size: 13px; color: var(--text3); }
+.btn-sm {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.btn-sm:hover { background: var(--bg); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.btn-primary:hover { background: var(--primary-dark); }
+
+/* ── Layout ── */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sidebar-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.sidebar-title {
+  padding: 4px 16px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text4);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  cursor: pointer;
+  gap: 10px;
+  transition: background 0.1s;
+  position: relative;
+}
+.sidebar-item:hover { background: var(--bg); }
+.sidebar-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 500;
+}
+.sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--primary);
+  border-radius: 0 2px 2px 0;
+}
+.sidebar-item .item-icon {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.sidebar-item .item-label { font-size: 13px; flex: 1; }
+.sidebar-item .item-count {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--border);
+  color: var(--text3);
+  padding: 1px 6px;
+  border-radius: 8px;
+  min-width: 20px;
+  text-align: center;
+}
+.sidebar-item.active .item-count { background: var(--primary-light); color: var(--primary); }
+.item-count.has-error { background: var(--danger-light); color: var(--danger); }
+
+/* ── Content ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Student Header ── */
+.student-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.student-select-wrap { display: flex; align-items: center; gap: 8px; }
+.student-select-wrap label { font-size: 12px; color: var(--text3); font-weight: 500; }
+.student-select {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 5px 28px 5px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+.progress-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.progress-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot.ok { background: var(--success); }
+.dot.ng { background: var(--danger); }
+.dot.skip { background: var(--text4); }
+.progress-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.progress-bar {
+  width: 120px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #34d399);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+.progress-pct { font-size: 12px; font-weight: 600; color: var(--success); font-family: 'JetBrains Mono', monospace; }
+
+/* ── Check Section ── */
+.check-content { padding: 24px; }
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.section-num {
+  background: var(--primary);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.section-info h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+.section-info p { font-size: 12px; color: var(--text3); }
+
+/* ── Check Item Card ── */
+.check-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.check-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.check-item.status-ok { border-left: 3px solid var(--success); }
+.check-item.status-ng { border-left: 3px solid var(--danger); }
+.check-item.status-partial { border-left: 3px solid #f59e0b; }
+
+.check-item-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 16px;
+  gap: 12px;
+  cursor: pointer;
+}
+.check-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text4);
+  background: var(--bg);
+  padding: 2px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.check-text { flex: 1; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.check-text strong { color: var(--text); }
+.check-ref {
+  font-size: 10px;
+  color: var(--text4);
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Radio Buttons ── */
+.check-actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 14px 42px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.radio-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text3);
+  transition: all 0.15s;
+}
+.radio-btn:hover { background: var(--bg); }
+.radio-btn.selected-ok { background: var(--success-light); border-color: #6ee7b7; color: var(--success); font-weight: 600; }
+.radio-btn.selected-ng { background: var(--danger-light); border-color: #fca5a5; color: var(--danger); font-weight: 600; }
+.radio-btn.selected-na { background: #f3f4f6; border-color: #d1d5db; color: #6b7280; font-weight: 600; }
+.note-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 5px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text2);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.note-input:focus { outline: none; border-color: var(--primary); }
+.note-input::placeholder { color: var(--text4); }
+
+/* ── AI Hint ── */
+.ai-hint {
+  margin: 0 16px 14px 42px;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #1e40af;
+  line-height: 1.5;
+  display: none;
+}
+.ai-hint.show { display: block; }
+.ai-hint-label { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+
+/* ── PDF Upload Zone ── */
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 10px;
+  padding: 32px;
+  text-align: center;
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 20px;
+}
+.upload-zone:hover, .upload-zone.dragging {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.upload-icon { font-size: 32px; margin-bottom: 8px; }
+.upload-text { font-size: 14px; font-weight: 500; color: var(--text2); }
+.upload-sub { font-size: 12px; color: var(--text4); margin-top: 4px; }
+.upload-input { display: none; }
+.uploaded-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--success-light);
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--success);
+  margin-bottom: 16px;
+}
+
+/* ── Stats Cards ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-label { font-size: 11px; color: var(--text4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.stat-value.ok { color: var(--success); }
+.stat-value.ng { color: var(--danger); }
+.stat-value.total { color: var(--primary); }
+
+/* ── AI Chat ── */
+.ai-chat-panel {
+  width: 320px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.ai-chat-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-chat-header h3 { font-size: 13px; font-weight: 600; }
+.ai-badge {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+.ai-status { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--success); }
+.ai-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.msg-bubble {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 100%;
+}
+.msg.user .msg-bubble {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 10px 10px 2px 10px;
+  align-self: flex-end;
+}
+.msg.ai .msg-bubble {
+  background: var(--bg);
+  color: var(--text2);
+  border-radius: 10px 10px 10px 2px;
+  align-self: flex-start;
+  border: 1px solid var(--border);
+}
+.msg-time { font-size: 10px; color: var(--text4); align-self: flex-end; }
+.msg.ai .msg-time { align-self: flex-start; }
+
+.chat-input-area {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+.chat-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.15s;
+  resize: none;
+  height: 36px;
+}
+.chat-input:focus { outline: none; border-color: var(--primary); }
+.chat-send {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.chat-send:hover { background: var(--primary-dark); }
+.chat-quick { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px 8px; }
+.quick-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  font-size: 11px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text3);
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.quick-btn:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--text3);
+  transition: all 0.15s;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+/* ── Dashboard ── */
+.dashboard { padding: 24px; }
+.dash-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.dash-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+
+.school-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.table-header {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px 80px 80px 80px 100px;
+  gap: 0;
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.table-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px 80px 80px 80px 100px;
+  gap: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  align-items: center;
+  transition: background 0.1s;
+}
+.table-row:hover { background: var(--bg); }
+.table-row:last-child { border-bottom: none; }
+.cell-center { text-align: center; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status-pill.done { background: var(--success-light); color: var(--success); }
+.status-pill.progress { background: var(--warn-light); color: var(--warn); }
+.status-pill.notstart { background: var(--border); color: var(--text4); }
+
+/* ── Report ── */
+.report-section { padding: 24px; }
+.report-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.report-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.report-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #f3f4f6; }
+.report-row:last-child { border-bottom: none; }
+.report-row .label { color: var(--text3); }
+.report-row .val { font-weight: 500; }
+.error-tag { background: var(--danger-light); color: var(--danger); font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+.ok-tag { background: var(--success-light); color: var(--success); font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+
+/* ── AI Analysis Result ── */
+.ai-result {
+  background: linear-gradient(135deg, #f0f7ff, #f5f0ff);
+  border: 1px solid #c4b5fd;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.ai-result-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; font-size: 13px; }
+.ai-result-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; font-size: 12px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.ai-result-item:last-child { border-bottom: none; }
+.ai-flag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+.ai-flag.warn { background: #fef3c7; color: #92400e; }
+.ai-flag.error { background: var(--danger-light); color: var(--danger); }
+.ai-flag.ok { background: var(--success-light); color: var(--success); }
+
+/* ── Animations ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.check-item { animation: fadeIn 0.2s ease both; }
+.check-item:nth-child(1) { animation-delay: 0.02s; }
+.check-item:nth-child(2) { animation-delay: 0.04s; }
+.check-item:nth-child(3) { animation-delay: 0.06s; }
+.check-item:nth-child(4) { animation-delay: 0.08s; }
+.check-item:nth-child(5) { animation-delay: 0.10s; }
+
+@keyframes typing { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+.typing span { animation: typing 1s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="header-logo">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+      <rect x="9" y="3" width="6" height="4" rx="2"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+    생활기록부 점검 시스템
+    <span class="badge">2026</span>
+  </div>
+  <div class="header-right">
+    <span class="school-name" id="schoolName">○○중학교</span>
+    <span class="role-badge teacher" id="roleBadge">담임교사</span>
+    <button class="btn-sm" onclick="showRoleModal()">역할 전환</button>
+    <button class="btn-sm btn-primary" onclick="exportExcel()">📥 엑셀 출력</button>
+  </div>
+</div>
+
+<!-- ── Role Modal ── -->
+<div id="roleModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:1000; display:none; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:12px; padding:24px; width:360px; box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+    <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">역할 및 학교 선택</h3>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px; color:var(--text3); font-weight:500; display:block; margin-bottom:6px;">소속 학교</label>
+      <input id="schoolInput" type="text" value="○○중학교" style="width:100%; padding:8px 12px; border:1px solid var(--border2); border-radius:6px; font-family:inherit; font-size:13px;" placeholder="학교명 입력">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px; color:var(--text3); font-weight:500; display:block; margin-bottom:8px;">역할 선택</label>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <div class="role-option" onclick="selectRole('teacher')" data-role="teacher"
+          style="border:2px solid var(--border); border-radius:8px; padding:12px 8px; text-align:center; cursor:pointer; transition:all 0.15s;">
+          <div style="font-size:20px; margin-bottom:4px;">👨‍🏫</div>
+          <div style="font-size:12px; font-weight:600;">담임교사</div>
+          <div style="font-size:10px; color:var(--text4); margin-top:2px;">본인 학급</div>
+        </div>
+        <div class="role-option" onclick="selectRole('manager')" data-role="manager"
+          style="border:2px solid var(--border); border-radius:8px; padding:12px 8px; text-align:center; cursor:pointer; transition:all 0.15s;">
+          <div style="font-size:20px; margin-bottom:4px;">📋</div>
+          <div style="font-size:12px; font-weight:600;">학교 담당자</div>
+          <div style="font-size:10px; color:var(--text4); margin-top:2px;">전체 학생</div>
+        </div>
+        <div class="role-option" onclick="selectRole('office')" data-role="office"
+          style="border:2px solid var(--border); border-radius:8px; padding:12px 8px; text-align:center; cursor:pointer; transition:all 0.15s;">
+          <div style="font-size:20px; margin-bottom:4px;">🏢</div>
+          <div style="font-size:12px; font-weight:600;">교육청</div>
+          <div style="font-size:10px; color:var(--text4); margin-top:2px;">학교별 현황</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn-sm" onclick="document.getElementById('roleModal').style.display='none'">취소</button>
+      <button class="btn-sm btn-primary" onclick="applyRole()">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Layout ── -->
+<div class="main-layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">점검 메뉴</div>
+      <div class="sidebar-item" onclick="showTab('upload')" id="nav-upload">
+        <span class="item-icon">📎</span>
+        <span class="item-label">PDF 업로드</span>
+      </div>
+      <div class="sidebar-item" onclick="showTab('dashboard')" id="nav-dashboard">
+        <span class="item-icon">📊</span>
+        <span class="item-label">현황 대시보드</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">항목별 점검</div>
+      <div class="sidebar-item active" onclick="showSection(1)" id="nav-1">
+        <span class="item-icon">🗂️</span>
+        <span class="item-label">1. 관리</span>
+        <span class="item-count" id="cnt-1">10</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(2)" id="nav-2">
+        <span class="item-icon">⚠️</span>
+        <span class="item-label">2. 유의사항·처리요령</span>
+        <span class="item-count" id="cnt-2">6</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(4)" id="nav-4">
+        <span class="item-icon">🏫</span>
+        <span class="item-label">4. 인적·학적사항</span>
+        <span class="item-count" id="cnt-4">5</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(5)" id="nav-5">
+        <span class="item-icon">📅</span>
+        <span class="item-label">5. 출결상황</span>
+        <span class="item-count" id="cnt-5">5</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(6)" id="nav-6">
+        <span class="item-icon">🏆</span>
+        <span class="item-label">6. 수상경력</span>
+        <span class="item-count" id="cnt-6">6</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(7)" id="nav-7">
+        <span class="item-icon">🚨</span>
+        <span class="item-label">7. 학교폭력 조치</span>
+        <span class="item-count" id="cnt-7">4</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(8)" id="nav-8">
+        <span class="item-icon">🌱</span>
+        <span class="item-label">8. 창의적 체험활동</span>
+        <span class="item-count" id="cnt-8">16</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(9)" id="nav-9">
+        <span class="item-icon">📚</span>
+        <span class="item-label">9. 교과학습발달</span>
+        <span class="item-count" id="cnt-9">7</span>
+      </div>
+      <div class="sidebar-item" onclick="showSection(10)" id="nav-10">
+        <span class="item-icon">📝</span>
+        <span class="item-label">10. 행동특성·종합의견</span>
+        <span class="item-count" id="cnt-10">4</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">결과</div>
+      <div class="sidebar-item" onclick="showTab('report')" id="nav-report">
+        <span class="item-icon">📄</span>
+        <span class="item-label">점검 결과 보고서</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="content" id="mainContent">
+
+    <!-- ====== PDF Upload Tab ====== -->
+    <div id="tab-upload" style="display:none; padding:24px; max-width:700px;">
+      <div style="font-size:18px; font-weight:700; margin-bottom:4px;">생활기록부 PDF 업로드</div>
+      <div style="font-size:13px; color:var(--text3); margin-bottom:20px;">학생 생활기록부 PDF를 업로드하면 AI가 주요 항목을 자동으로 분석합니다.</div>
+
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+           ondragover="this.classList.add('dragging'); event.preventDefault();"
+           ondragleave="this.classList.remove('dragging');"
+           ondrop="handleDrop(event)">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">여기에 PDF 파일을 끌어다 놓거나 클릭하여 선택</div>
+        <div class="upload-sub">생활기록부 PDF 파일 (최대 50MB)</div>
+        <input type="file" id="fileInput" class="upload-input" accept=".pdf" onchange="handleFile(this.files[0])">
+      </div>
+
+      <div id="uploadedInfo" style="display:none;">
+        <div class="uploaded-file">
+          <span>✅</span>
+          <span id="uploadedName" style="font-weight:500;"></span>
+          <span style="margin-left:auto; font-size:11px; opacity:0.7;" id="uploadedSize"></span>
+        </div>
+        <div id="aiAnalysisResult" class="ai-result" style="display:none;">
+          <div class="ai-result-header">
+            <span>🤖</span> AI 자동 분석 결과
+            <span style="margin-left:auto; font-size:11px; color:var(--text4);" id="analyzeTime"></span>
+          </div>
+          <div id="aiResultItems"></div>
+        </div>
+        <button class="btn-sm btn-primary" onclick="startCheck()" style="width:100%; padding:10px; font-size:13px;">점검 시작하기 →</button>
+      </div>
+    </div>
+
+    <!-- ====== Dashboard Tab ====== -->
+    <div id="tab-dashboard" style="display:none; padding:24px;">
+      <div class="dash-title">학교 현황 대시보드</div>
+      <div class="dash-sub">2026학년도 생활기록부 점검 현황 (전체 학생)</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">전체 학생</div>
+          <div class="stat-value total">247</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">점검 완료</div>
+          <div class="stat-value ok">189</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">오류 발견</div>
+          <div class="stat-value ng">23</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">미점검</div>
+          <div class="stat-value" style="color:var(--text4)">35</div>
+        </div>
+      </div>
+
+      <div class="school-table">
+        <div class="table-header">
+          <div>학반</div>
+          <div class="cell-center">전체</div>
+          <div class="cell-center">완료</div>
+          <div class="cell-center">오류</div>
+          <div class="cell-center">미완</div>
+          <div class="cell-center">진행률</div>
+          <div class="cell-center">상태</div>
+        </div>
+        <div class="table-row">
+          <div>1학년 1반 (김선생)</div>
+          <div class="cell-center">28</div>
+          <div class="cell-center" style="color:var(--success)">28</div>
+          <div class="cell-center" style="color:var(--danger)">2</div>
+          <div class="cell-center" style="color:var(--text4)">0</div>
+          <div class="cell-center">100%</div>
+          <div class="cell-center"><span class="status-pill done">완료</span></div>
+        </div>
+        <div class="table-row">
+          <div>1학년 2반 (이선생)</div>
+          <div class="cell-center">27</div>
+          <div class="cell-center" style="color:var(--success)">21</div>
+          <div class="cell-center" style="color:var(--danger)">5</div>
+          <div class="cell-center" style="color:var(--text4)">6</div>
+          <div class="cell-center">78%</div>
+          <div class="cell-center"><span class="status-pill progress">진행중</span></div>
+        </div>
+        <div class="table-row">
+          <div>2학년 1반 (박선생)</div>
+          <div class="cell-center">30</div>
+          <div class="cell-center" style="color:var(--success)">30</div>
+          <div class="cell-center" style="color:var(--danger)">1</div>
+          <div class="cell-center" style="color:var(--text4)">0</div>
+          <div class="cell-center">100%</div>
+          <div class="cell-center"><span class="status-pill done">완료</span></div>
+        </div>
+        <div class="table-row">
+          <div>3학년 1반 (최선생)</div>
+          <div class="cell-center">29</div>
+          <div class="cell-center" style="color:var(--success)">0</div>
+          <div class="cell-center" style="color:var(--danger)">0</div>
+          <div class="cell-center" style="color:var(--text4)">29</div>
+          <div class="cell-center">0%</div>
+          <div class="cell-center"><span class="status-pill notstart">미시작</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== Report Tab ====== -->
+    <div id="tab-report" style="display:none;">
+      <div style="padding:0 24px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; gap:8px; align-items:center; height:48px;">
+        <span style="font-size:14px; font-weight:600;">점검 결과 보고서</span>
+        <span style="margin-left:auto; display:flex; gap:8px;">
+          <button class="btn-sm" onclick="printReport()">🖨️ 인쇄</button>
+          <button class="btn-sm btn-primary" onclick="exportExcel()">📥 Excel</button>
+        </span>
+      </div>
+      <div class="report-section">
+        <div class="report-card">
+          <h3>📋 기본 정보</h3>
+          <div class="report-row"><span class="label">학교명</span><span class="val" id="rpt-school">○○중학교</span></div>
+          <div class="report-row"><span class="label">점검 기준</span><span class="val">2026학년도 학교생활기록부 기재요령</span></div>
+          <div class="report-row"><span class="label">점검일</span><span class="val" id="rpt-date"></span></div>
+          <div class="report-row"><span class="label">점검자</span><span class="val" id="rpt-checker">담당교사</span></div>
+        </div>
+        <div class="report-card">
+          <h3>📊 점검 결과 요약</h3>
+          <div id="reportSummary">
+            <div class="report-row"><span class="label">전체 점검 항목</span><span class="val">63개</span></div>
+            <div class="report-row"><span class="label">이상 없음</span><span class="val"><span class="ok-tag">이행</span> 45개</span></div>
+            <div class="report-row"><span class="label">오류/미기재</span><span class="val"><span class="error-tag">미이행</span> 0개</span></div>
+            <div class="report-row"><span class="label">해당없음</span><span class="val">18개</span></div>
+          </div>
+        </div>
+        <div class="report-card">
+          <h3>🚨 주요 오류 사항</h3>
+          <div id="errorList">
+            <div style="color:var(--text4); font-size:13px; text-align:center; padding:20px;">점검을 완료하면 오류 목록이 표시됩니다.</div>
+          </div>
+        </div>
+        <div class="report-card">
+          <h3>✅ 1차 / 2차 / 3차 점검자 서명</h3>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px;">
+            <div style="text-align:center; padding:16px; border:1px solid var(--border); border-radius:8px;">
+              <div style="font-size:11px; color:var(--text4); margin-bottom:8px;">1차 점검자</div>
+              <div style="height:40px; border-bottom:1px solid var(--border2); margin-bottom:8px;"></div>
+              <div style="font-size:12px; color:var(--text3);">(서명)</div>
+            </div>
+            <div style="text-align:center; padding:16px; border:1px solid var(--border); border-radius:8px;">
+              <div style="font-size:11px; color:var(--text4); margin-bottom:8px;">2차 점검자</div>
+              <div style="height:40px; border-bottom:1px solid var(--border2); margin-bottom:8px;"></div>
+              <div style="font-size:12px; color:var(--text3);">(서명)</div>
+            </div>
+            <div style="text-align:center; padding:16px; border:1px solid var(--border); border-radius:8px;">
+              <div style="font-size:11px; color:var(--text4); margin-bottom:8px;">3차 점검자</div>
+              <div style="height:40px; border-bottom:1px solid var(--border2); margin-bottom:8px;"></div>
+              <div style="font-size:12px; color:var(--text3);">(서명)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== Check Section Tab ====== -->
+    <div id="tab-check">
+      <!-- Student bar -->
+      <div class="student-bar">
+        <div class="student-select-wrap">
+          <label>학생</label>
+          <select class="student-select" id="studentSelect" onchange="updateStudent()">
+            <option value="홍길동">홍길동 (1학년 1반 1번)</option>
+            <option value="김철수">김철수 (1학년 1반 2번)</option>
+            <option value="이영희">이영희 (1학년 1반 3번)</option>
+            <option value="박민준">박민준 (1학년 1반 4번)</option>
+          </select>
+        </div>
+        <div class="student-select-wrap">
+          <label>점검 회차</label>
+          <select class="student-select" id="roundSelect">
+            <option value="1">1차 점검</option>
+            <option value="2">2차 점검</option>
+            <option value="3">3차 점검</option>
+          </select>
+        </div>
+        <div class="progress-summary">
+          <div class="progress-chip"><span class="dot ok"></span><span id="cntOk">0</span> 이행</div>
+          <div class="progress-chip"><span class="dot ng"></span><span id="cntNg">0</span> 미이행</div>
+          <div class="progress-chip"><span class="dot skip"></span><span id="cntNa">0</span> 해당없음</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs within check -->
+      <div class="tabs">
+        <div class="tab active" onclick="showCheckTab('check')">점검 항목</div>
+        <div class="tab" onclick="showCheckTab('note')">메모·특이사항</div>
+      </div>
+
+      <!-- Check items -->
+      <div class="check-content" id="checkContent">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- AI Chat Panel -->
+  <div class="ai-chat-panel">
+    <div class="ai-chat-header">
+      <span>🤖</span>
+      <h3>AI 점검 도우미</h3>
+      <span class="ai-badge">GPT</span>
+      <div class="ai-status"><span class="ai-status-dot"></span>온라인</div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg ai">
+        <div class="msg-bubble">안녕하세요! 생활기록부 기재요령 점검 도우미입니다. 궁금한 항목이 있으시면 언제든지 질문해 주세요. 예를 들어, "수상경력에 교외상 기재하면 안 되나요?" 같은 질문도 바로 답변드립니다. 😊</div>
+        <span class="msg-time">방금</span>
+      </div>
+    </div>
+    <div class="chat-quick">
+      <button class="quick-btn" onclick="quickAsk('수상경력 기재 원칙이 뭔가요?')">수상경력 원칙</button>
+      <button class="quick-btn" onclick="quickAsk('공인어학시험 기재 금지 목록은?')">어학시험 목록</button>
+      <button class="quick-btn" onclick="quickAsk('서술형 명사형 어미 예시 알려줘')">명사형 어미</button>
+      <button class="quick-btn" onclick="quickAsk('AI 생성 내용 기재하면 안 되나요?')">AI 내용 금지</button>
+    </div>
+    <div class="chat-input-area">
+      <input class="chat-input" id="chatInput" placeholder="점검 항목 질문..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</div><!-- end main-layout -->
+
+<script>
+// ── Data ──
+const SECTIONS = {
+  1: {
+    title: '관리',
+    desc: '학교생활기록부 관리·정정 관련 점검',
+    items: [
+      { id:'1-①', text:'학교생활기록부 대조·확인을 위한 <strong>자체 점검 계획</strong>을 수립하였는가?', ref:'p.121' },
+      { id:'1-②', text:'학교생활기록부 <strong>관리계획</strong>(연수, 누가기록 여부 및 관리 방법 등)을 수립하였는가?', ref:'p.20,28' },
+      { id:'1-③', text:'자율탐구활동 기재 시 정규교육과정 중 이루어진 활동임을 <strong>증빙 자료를 보관</strong>하였는가?', ref:'p.77' },
+      { id:'1-④', text:'입력 주체에 따른 <strong>권한 부여 및 변경 절차</strong>를 수립하고 준수하였는가?', ref:'p.27' },
+      { id:'1-⑤', text:'학교장 또는 학업성적관리위원회 심의를 통해 <strong>정해야 할 기준</strong>을 정하였는가?', ref:'p.28~30,59,79,103' },
+      { id:'1-⑥', text:'학교생활기록부 정정대장 작성 시 <strong>4단 결재</strong>를 실시하였는가?', ref:'p.126' },
+      { id:'1-⑦', text:'학교생활기록부 정정 시 <strong>증빙자료의 객관성 여부</strong>를 학업성적관리위원회에서 심의하였는가?', ref:'p.121' },
+      { id:'1-⑧', text:'항목별 입력 주체의 과실로 인한 정정이 <strong>세 가지 경우</strong>에 해당하는지 학업성적관리위원회에서 심의하였는가?', ref:'p.121~122' },
+      { id:'1-⑨', text:'정정대장 작성 시 <strong>오류내용, 정정내용, 정정 사유</strong>를 구체적으로 입력하였는가?', ref:'p.125' },
+      { id:'1-⑩', text:'학년도 말 처리 종료 후 <strong>정정대장을 출력</strong>하여 증빙서류와 함께 준영구 보관하였는가?', ref:'p.122~123' },
+    ]
+  },
+  2: {
+    title: '유의사항 및 처리요령',
+    desc: '기재 금지 사항 및 서술형 항목 기재 원칙',
+    items: [
+      { id:'2-①', text:'<strong>사교육 유발 요인</strong>(공인어학시험, 교내외 대회성적, 교외상, 논문, 도서출간, 특허, 해외활동, 부모직업, 장학금, 대학명, 자격증 등)을 기재하지 않았는가?', ref:'p.18~19' },
+      { id:'2-②', text:'<strong>기재 금지 사항</strong>(무관 내용, 과장·부풀리기, 허위 기재, 학생 작성 제출, AI 생성 그대로 입력)을 준수하였는가?', ref:'p.19' },
+      { id:'2-③', text:'서술형 항목은 <strong>교사가 직접 관찰·평가한 내용</strong>을 근거로 입력하였는가? (활용 가능 자료: ①동료평가서 ②자기평가서 ③수업산출물 ④소감문 ⑤독후감)', ref:'p.27' },
+      { id:'2-④', text:'학교생활기록부 문자는 <strong>한글</strong>로 입력하였는가? (부득이한 경우: 외국인 성명, 영문 도로명, 일반화 명사 CEO·AI·SNS 등, 고유명사)', ref:'p.28' },
+      { id:'2-⑤', text:'서술형 항목 입력 시 <strong>특수문자, 문단구분 기호(번호) 입력을 지양</strong>하였는가?', ref:'p.30' },
+      { id:'2-⑥', text:'서술형 문장은 <strong>명사형 어미로 종결</strong>하였는가?', ref:'p.30' },
+    ]
+  },
+  4: {
+    title: '인적·학적사항',
+    desc: '학생 기본 정보 및 학적변동 기재 점검',
+    items: [
+      { id:'4-①', text:'학생정보(성명, 성별, 주민등록번호, 주소)는 <strong>증명서를 확인</strong>하여 기재하였는가?', ref:'p.32,37' },
+      { id:'4-②', text:'재학 중 변경된 <strong>주소는 누가기록</strong> 하였는가?', ref:'p.32,37~38' },
+      { id:'4-③', text:'특기사항에 유예, 면제, 유급, 조기진급 및 학교장이 기재가 필요하다고 인정하는 <strong>학적변동 사유</strong>를 입력하였는가?', ref:'p.38' },
+      { id:'4-④', text:'귀국학생 등의 재취학·편입학 시 <strong>해외 수학 기간 및 외국학교명을 기재하지 않았는가?</strong>', ref:'p.38' },
+      { id:'4-⑤', text:'학적변동 학생의 <strong>중복기간 자료를 삭제</strong>하였는가? (제외: 학년이력, 인적·학적사항, 학교폭력 조치사항)', ref:'p.40' },
+    ]
+  },
+  5: {
+    title: '출결상황',
+    desc: '출결 처리 기준 및 특기사항 기재 점검',
+    items: [
+      { id:'5-①', text:'학생선수의 경우 <strong>35일 범위 내에서 출석인정결석</strong>을 허용하였는가? (지각·조퇴·결과 6시간 누적 시 1일 간주)', ref:'p.51' },
+      { id:'5-②', text:'특기사항에 <strong>기타결석 사유</strong>가 기재되어 있는가? (1일이라도 사유 입력)', ref:'p.59' },
+      { id:'5-③', text:'질병·미인정 결석과 횟수가 많은 지각·조퇴·결과의 사유 입력 여부 및 기준을 <strong>학교장이 정하고 동일하게 적용</strong>하였는가?', ref:'p.59' },
+      { id:'5-④', text:'<strong>개인정보 보호가 필요한 질병명을 기재하지 않았는가?</strong>', ref:'p.59' },
+      { id:'5-⑤', text:'1회의 결석도 없는 경우 <strong>\'개근\'을 기재</strong>하였는가? (\'정근\', \'3년 개근\' 등은 기재 불가)', ref:'p.60' },
+    ]
+  },
+  6: {
+    title: '수상경력',
+    desc: '교내 수상 기재 원칙 및 금지 사항',
+    items: [
+      { id:'6-①', text:'수상경력 기재 시 <strong>학교교육계획에 따른 교내상만 기재</strong>하고 모든 교외상은 기재하지 않았는가?', ref:'p.62,66' },
+      { id:'6-②', text:'교내상 관련 내용이 <strong>수상경력 이외의 항목에 기재되어 있지 않은가?</strong> (\'대회\' 용어는 수상경력 외 다른 항목에 입력 불가)', ref:'p.62' },
+      { id:'6-③', text:'등급(위), <strong>수여기관과 참가대상(참가인원)을 정확하게 기재</strong>하였는가? (수여기관: \'○○중학교장\')', ref:'p.63~64' },
+      { id:'6-④', text:'교과우수상의 입력 원칙(교과목 정식 명칭, 참가대상 \'수강자\')을 준수하였는가?', ref:'p.64' },
+      { id:'6-⑤', text:'학년·학급 단위 단체수상이나 당선증·임명장·인증서를 수상경력에 <strong>입력하지 않았는가?</strong>', ref:'p.65' },
+      { id:'6-⑥', text:'기재 금지 실적 및 야간자율학습을 근거로 한 수상실적을 기재하지 않았는가?', ref:'p.65' },
+    ]
+  },
+  7: {
+    title: '학교폭력 조치상황 관리',
+    desc: '학교폭력 가해학생 조치 기재 점검',
+    items: [
+      { id:'7-①', text:'학교폭력 가해학생에 대한 <strong>조치사항을 학교폭력 조치상황 관리에 입력</strong>하였는가? (학업 중단 학생 포함)', ref:'p.67~69,71~72' },
+      { id:'7-②', text:'서로 다른 조치가 2개 이상 부여된 경우 <strong>각각의 조치사항을 모두 입력</strong>하였는가?', ref:'p.68' },
+      { id:'7-③', text:'특별교육 이수 또는 심리치료 받은 사실을 <strong>입력하지 않았는가?</strong> (입력 불가)', ref:'p.67' },
+      { id:'7-④', text:'가해학생의 조치내용을 <strong>삭제 시기 및 절차에 따라 삭제</strong>하였는가? (학업 중단 학생 포함)', ref:'p.69~71' },
+    ]
+  },
+  8: {
+    title: '창의적 체험활동상황',
+    desc: '자율·동아리·봉사·진로활동 기재 점검',
+    items: [
+      { id:'8-①', text:'창의적 체험활동 특기사항은 활동 내용을 종합하여 <strong>학생의 개별적 특성이 드러나게</strong> 입력하였는가?', ref:'p.73,77' },
+      { id:'8-②', text:'진로활동의 경우 편성하지 않았더라도 <strong>모든 학생을 대상으로 기재</strong>하고, 참여하지 못한 학생은 사유를 입력하였는가?', ref:'p.77~78' },
+      { id:'8-③', text:'자율탐구활동 기재 시 정규교육과정에서 이루어진 활동임을 증빙, 사교육 개입 없이 <strong>학생 주도로 수행한 탐구활동</strong>인가?', ref:'p.77' },
+      { id:'8-④', text:'창의적 체험활동 체험활동 범위(국내·학교교육계획·교육관련기관)를 <strong>준수하여 기재</strong>하였는가?', ref:'p.76' },
+      { id:'8-⑤', text:'자율·자치활동 특기사항에 임원의 <strong>재임기간(1·2학년: 3월 1일~학년말, 3학년: 3월 1일~졸업일)</strong>이 바르게 기재되어 있는가?', ref:'p.78' },
+      { id:'8-⑥', text:'자율동아리는 학기 초 구성된 <strong>학년당 1개에 한해 동아리명만</strong>(필요시 소개 30자 이내) 기재하였는가?', ref:'p.79' },
+      { id:'8-⑦', text:'청소년단체활동 기재 시 <strong>단체명만 기재</strong>하고 나머지는 기재하지 않았는가?', ref:'p.80' },
+      { id:'8-⑧', text:'정규교육과정 이외의 학교스포츠클럽은 동아리활동에 <strong>클럽명만 기재</strong>하였는가?', ref:'p.80' },
+      { id:'8-⑨', text:'진로희망(희망분야 또는 희망직업)은 진로활동 특기사항 내의 <strong>\'희망분야\'에 입력</strong>하였는가?', ref:'p.80' },
+      { id:'8-⑩', text:'[1·2학년] 봉사활동을 창의적 체험활동과 연계 운영한 경우 <strong>봉사의 성격과 취지에 적합한 실적만 입력</strong>하였는가?', ref:'p.81' },
+      { id:'8-⑪', text:'봉사활동 실적의 \'장소 또는 주관기관명\' 입력 시 원칙(위탁기관 처리, 아동학대·폭력피해·미혼모 재적교명)을 준수하였는가?', ref:'p.81' },
+      { id:'8-⑫', text:'봉사활동 실적의 \'활동 내용\'에 <strong>학생의 정성적 평가 내용(성장, 감상 등)을 기재하지 않았는가?</strong>', ref:'p.81' },
+      { id:'8-⑬', text:'기재 불가 봉사활동(물품·현금 기부, 징계·학폭 조치 봉사, 해외 봉사, 시간 중복) 실적을 <strong>입력하지 않았는가?</strong>', ref:'p.82' },
+      { id:'8-⑭', text:'봉사활동 실적은 <strong>1일 최대 8시간</strong>(헌혈 1회당 4시간, 연 3회)을 준수하였는가?', ref:'p.82' },
+      { id:'8-⑮', text:'실적 연계 사이트(1365, VMS, DOVOL) 반영 시 인정 불가 실적(허위, 영리기관, 8시간 초과 등)을 제외하였는가?', ref:'p.83' },
+      { id:'8-⑯', text:'당해 학년도(3.1~다음해 2월말) 봉사활동 실적이 <strong>누락되지 않았는가?</strong>', ref:'p.83' },
+    ]
+  },
+  9: {
+    title: '교과학습발달상황',
+    desc: '과목별 세부능력 및 특기사항 기재 점검',
+    items: [
+      { id:'9-①', text:'과목별 \'세부능력 및 특기사항\' 기재 시 <strong>교사가 수업·평가 과정에서 수시·상시로 기록한 내용</strong>을 중심으로 구체적·종합적으로 기술하였는가?', ref:'p.88,102~103' },
+      { id:'9-②', text:'선택과목 중 교양교과 성격 과목의 이수시간을 계획된 시간으로 입력하고 이수여부는 <strong>\'P\'로 처리</strong>하였는가?', ref:'p.89' },
+      { id:'9-③', text:'자유학기에 이수한 <strong>모든 과목(교양 포함)은 모든 학생을 대상으로 세부능력 및 특기사항을 입력</strong>하였는가?', ref:'p.103' },
+      { id:'9-④', text:'개인별 \'세부능력 및 특기사항\'의 예외 기재(한국학교, 대안학교, 전편입, 영재교육 등) 원칙을 준수하였는가?', ref:'p.103' },
+      { id:'9-⑤', text:'교과학습발달상황 세부능력 및 특기사항 <strong>입력 불가 항목</strong>(기재금지사항, 교외대회, K-MOOC, 방과후, 소논문 등)을 준수하였는가?', ref:'p.104' },
+      { id:'9-⑥', text:'영재교육기관 수료 내용 기재 시 <strong>영재교육기관의 구체적 명칭을 입력하지 않고</strong> 기재 원칙을 준수하였는가?', ref:'p.104' },
+      { id:'9-⑦', text:'발명교육센터 수료 내용 기재 시 <strong>발명교육기관 명칭 입력 금지</strong> 및 기재 원칙을 준수하였는가?', ref:'p.105' },
+    ]
+  },
+  10: {
+    title: '행동특성 및 종합의견',
+    desc: '행동특성 및 종합의견 기재 점검',
+    items: [
+      { id:'10-①', text:'행동특성 및 종합의견은 <strong>학급담임교사가 학생을 직접 관찰·평가한 내용</strong>을 근거로 기재하였는가?', ref:'p.108' },
+      { id:'10-②', text:'행동특성 및 종합의견에 기재 금지 사항(유의사항 위반 내용 등)을 <strong>기재하지 않았는가?</strong>', ref:'p.109' },
+      { id:'10-③', text:'행동특성 및 종합의견에 <strong>학생의 개별적 특성(인성·학습태도·학교생활 등)이 구체적</strong>으로 기술되어 있는가?', ref:'p.109' },
+      { id:'10-④', text:'행동특성 및 종합의견의 기재 내용이 다른 항목과 <strong>단순 반복 기재되어 있지 않은가?</strong>', ref:'p.109' },
+    ]
+  }
+};
+
+// ── State ──
+let currentSection = 1;
+let currentStudent = '홍길동';
+let currentRole = 'teacher';
+let selectedRole = 'teacher';
+
+// storage key per student
+function storeKey(student, section) { return `check_${student}_s${section}`; }
+function getChecks(student, section) {
+  try { return JSON.parse(localStorage.getItem(storeKey(student, section))) || {}; } catch(e) { return {}; }
+}
+function saveChecks(student, section, data) {
+  try { localStorage.setItem(storeKey(student, section), JSON.stringify(data)); } catch(e) {}
+}
+
+// ── Render Section ──
+function showSection(num) {
+  currentSection = num;
+  // nav highlight
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const nav = document.getElementById('nav-'+num);
+  if (nav) nav.classList.add('active');
+  // show check tab
+  showMainTab('check');
+  renderSection(num);
+}
+
+function renderSection(num) {
+  const sec = SECTIONS[num];
+  if (!sec) return;
+  const checks = getChecks(currentStudent, num);
+  let html = `
+    <div class="section-header">
+      <div class="section-num">${num}</div>
+      <div class="section-info">
+        <h2>${num}. ${sec.title}</h2>
+        <p>${sec.desc}</p>
+      </div>
+    </div>`;
+  sec.items.forEach((item, idx) => {
+    const status = checks[item.id] || '';
+    let cls = '';
+    if (status === 'ok') cls = 'status-ok';
+    else if (status === 'ng') cls = 'status-ng';
+    else if (status === 'na') cls = 'status-partial';
+    html += `
+    <div class="check-item ${cls}" id="ci-${item.id.replace(/[①-⑯]/g,m=>m)}">
+      <div class="check-item-header">
+        <span class="check-num">${item.id}</span>
+        <span class="check-text">${item.text}</span>
+        <span class="check-ref">${item.ref}</span>
+      </div>
+      <div class="check-actions">
+        <button class="radio-btn ${status==='ok'?'selected-ok':''}" onclick="setStatus('${item.id}', 'ok', ${num})">✅ 이행</button>
+        <button class="radio-btn ${status==='ng'?'selected-ng':''}" onclick="setStatus('${item.id}', 'ng', ${num})">❌ 미이행</button>
+        <button class="radio-btn ${status==='na'?'selected-na':''}" onclick="setStatus('${item.id}', 'na', ${num})">— 해당없음</button>
+        <input class="note-input" placeholder="메모..." value="${checks[item.id+'_note']||''}" oninput="saveNote('${item.id}', this.value, ${num})">
+        <button class="btn-sm" onclick="toggleHint('hint-${item.id}')">💡 도움말</button>
+      </div>
+      <div class="ai-hint" id="hint-${item.id}">
+        <div class="ai-hint-label">🤖 AI 가이드</div>
+        ${getHint(item.id)}
+      </div>
+    </div>`;
+  });
+  document.getElementById('checkContent').innerHTML = html;
+  updateProgress();
+}
+
+function getHint(id) {
+  const hints = {
+    '2-①': '기재 금지 공인어학시험 예시: TOEIC, TOEFL, TEPS, HSK, JPT, JLPT 등. 이 외에도 상공회의소한자시험, 한자능력검정 등 각종 자격검정도 기재 불가입니다.',
+    '2-②': 'AI를 활용하여 생성한 자료를 서술형 항목에 그대로 입력하는 행위는 2026학년도부터 명시적으로 금지됩니다. 윤문 보조 수단으로 활용한 경우 반드시 최종 검토 필요.',
+    '2-⑥': '서술형 문장의 명사형 어미 예시: "...노력함.", "...참여하였음.", "...보임." 등. 동사형 어미("...노력한다", "...참여했다")는 사용 불가.',
+    '6-①': '교내대회는 수상경력 항목에만 입력 가능합니다. 교외대회는 학교장 참가 허락을 받은 경우에도 기재할 수 없습니다.',
+    '8-⑥': '자율동아리는 학기 초에 구성된 것만, 학년당 1개에 한해 입력 가능합니다. 학기 중 구성된 자율동아리는 기재 불가.',
+    '9-⑤': '입력 불가 항목: K-MOOC·MOOC·KOCW, 방과후학교 활동, 연구보고서(소논문) 관련 사항, 교내외 대회 참여 사실.',
+  };
+  return hints[id] || '2026학년도 학교생활기록부 기재요령 해당 페이지를 참고하세요.';
+}
+
+function setStatus(id, status, secNum) {
+  const checks = getChecks(currentStudent, secNum);
+  checks[id] = status;
+  saveChecks(currentStudent, secNum, checks);
+  renderSection(secNum);
+}
+function saveNote(id, val, secNum) {
+  const checks = getChecks(currentStudent, secNum);
+  checks[id+'_note'] = val;
+  saveChecks(currentStudent, secNum, checks);
+  updateProgress();
+}
+function toggleHint(hintId) {
+  const el = document.getElementById(hintId);
+  if (el) el.classList.toggle('show');
+}
+
+function updateProgress() {
+  let ok=0, ng=0, na=0, total=0;
+  Object.keys(SECTIONS).forEach(num => {
+    const checks = getChecks(currentStudent, num);
+    SECTIONS[num].items.forEach(item => {
+      total++;
+      if (checks[item.id]==='ok') ok++;
+      else if (checks[item.id]==='ng') ng++;
+      else if (checks[item.id]==='na') na++;
+    });
+  });
+  document.getElementById('cntOk').textContent = ok;
+  document.getElementById('cntNg').textContent = ng;
+  document.getElementById('cntNa').textContent = na;
+  const done = ok+ng+na;
+  const pct = total>0 ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+  // sidebar counts
+  Object.keys(SECTIONS).forEach(num => {
+    const checks = getChecks(currentStudent, num);
+    const total = SECTIONS[num].items.length;
+    const done = SECTIONS[num].items.filter(i => checks[i.id]).length;
+    const ngCount = SECTIONS[num].items.filter(i => checks[i.id]==='ng').length;
+    const el = document.getElementById('cnt-'+num);
+    if (el) {
+      el.textContent = done>0 ? `${done}/${total}` : total;
+      if (ngCount>0) el.classList.add('has-error');
+      else el.classList.remove('has-error');
+    }
+  });
+}
+
+// ── Tab navigation ──
+function showMainTab(tab) {
+  ['upload','dashboard','check','report'].forEach(t => {
+    const el = document.getElementById('tab-'+t);
+    if (el) el.style.display = 'none';
+  });
+  const el = document.getElementById('tab-'+tab);
+  if (el) el.style.display = (tab==='check') ? '' : (tab==='upload'||tab==='report') ? '' : '';
+  if (tab==='check') el.style.display = 'flex';
+  if (tab==='upload') el.style.display = 'block';
+  if (tab==='dashboard') el.style.display = 'block';
+  if (tab==='report') el.style.display = 'block';
+}
+function showTab(name) {
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const nav = document.getElementById('nav-'+name);
+  if (nav) nav.classList.add('active');
+  showMainTab(name);
+  if (name==='report') updateReport();
+}
+function showCheckTab(name) {}
+
+// ── Student ──
+function updateStudent() {
+  currentStudent = document.getElementById('studentSelect').value;
+  renderSection(currentSection);
+}
+
+// ── Role ──
+function showRoleModal() {
+  document.getElementById('roleModal').style.display = 'flex';
+  document.querySelectorAll('.role-option').forEach(el => {
+    el.style.borderColor = el.dataset.role===currentRole ? 'var(--primary)' : 'var(--border)';
+    el.style.background = el.dataset.role===currentRole ? 'var(--primary-light)' : 'var(--surface)';
+  });
+  selectedRole = currentRole;
+}
+function selectRole(role) {
+  selectedRole = role;
+  document.querySelectorAll('.role-option').forEach(el => {
+    el.style.borderColor = el.dataset.role===role ? 'var(--primary)' : 'var(--border)';
+    el.style.background = el.dataset.role===role ? 'var(--primary-light)' : 'var(--surface)';
+  });
+}
+function applyRole() {
+  currentRole = selectedRole;
+  const school = document.getElementById('schoolInput').value.trim();
+  document.getElementById('schoolName').textContent = school;
+  document.getElementById('rpt-school').textContent = school;
+  const badge = document.getElementById('roleBadge');
+  const labels = {teacher:'담임교사', manager:'학교 담당자', office:'교육청'};
+  const classes = {teacher:'teacher', manager:'manager', office:'office'};
+  badge.textContent = labels[currentRole];
+  badge.className = 'role-badge '+classes[currentRole];
+  document.getElementById('roleModal').style.display = 'none';
+}
+
+// ── PDF Upload ──
+function handleFile(file) {
+  if (!file) return;
+  document.getElementById('uploadedName').textContent = file.name;
+  document.getElementById('uploadedSize').textContent = (file.size/1024).toFixed(0)+' KB';
+  document.getElementById('uploadedInfo').style.display = 'block';
+  simulateAIAnalysis();
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+}
+function simulateAIAnalysis() {
+  const resultDiv = document.getElementById('aiAnalysisResult');
+  resultDiv.style.display = 'block';
+  document.getElementById('aiResultItems').innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;color:var(--text3);"><div class="spinner"></div>AI 분석 중...</div>';
+  document.getElementById('analyzeTime').textContent = '';
+  const aiFindings = [
+    { flag:'error', text:'2-① 서술형 항목에 학원명으로 추정되는 표현 발견: "△△수학학원에서 배운 방정식 풀이법을..."' },
+    { flag:'warn', text:'2-⑥ 일부 서술형 문장이 동사형 어미로 종결: "...노력하였다." → "...노력함."으로 수정 필요' },
+    { flag:'warn', text:'6-① 수상경력 항목에 불분명한 외부기관 표현 존재 여부 확인 필요' },
+    { flag:'ok', text:'2-④ 한글 입력 원칙 준수 확인됨' },
+    { flag:'ok', text:'5-② 출결 특기사항 기재 형식 적절' },
+  ];
+  setTimeout(() => {
+    const now = new Date();
+    document.getElementById('analyzeTime').textContent = `분석완료 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    document.getElementById('aiResultItems').innerHTML = aiFindings.map(f =>
+      `<div class="ai-result-item">
+        <span class="ai-flag ${f.flag}">${f.flag==='error'?'오류':f.flag==='warn'?'주의':'정상'}</span>
+        <span>${f.text}</span>
+      </div>`
+    ).join('');
+  }, 1800);
+}
+function startCheck() {
+  showSection(1);
+}
+
+// ── Report ──
+function updateReport() {
+  const now = new Date();
+  document.getElementById('rpt-date').textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+  // count errors
+  let errors = [];
+  Object.keys(SECTIONS).forEach(num => {
+    const checks = getChecks(currentStudent, num);
+    SECTIONS[num].items.forEach(item => {
+      if (checks[item.id]==='ng') {
+        errors.push({id:item.id, text:item.text.replace(/<[^>]*>/g,'')});
+      }
+    });
+  });
+  const errList = document.getElementById('errorList');
+  if (errors.length===0) {
+    errList.innerHTML = '<div style="color:var(--success);font-size:13px;text-align:center;padding:20px;">✅ 발견된 오류가 없습니다.</div>';
+  } else {
+    errList.innerHTML = errors.map(e =>
+      `<div class="report-row">
+        <span class="label"><span class="error-tag">${e.id}</span></span>
+        <span class="val" style="font-size:12px;color:var(--text2);">${e.text.substring(0,80)}...</span>
+      </div>`
+    ).join('');
+  }
+}
+
+// ── Export ──
+function exportExcel() {
+  alert('Excel 출력 기능은 실제 배포 버전에서 활성화됩니다.\n(현재 데모 버전)');
+}
+function printReport() {
+  window.print();
+}
+
+// ── AI Chat ──
+const AI_RESPONSES = {
+  '수상경력': '수상경력 기재 원칙:\n① 교내상(학교교육계획에 따른 것)만 기재 가능\n② 교외상은 어떠한 항목에도 기재 불가\n③ 수여기관은 "○○중학교장"으로 입력\n④ 참가대상(참가인원) 반드시 기재',
+  '어학시험': '기재 불가 공인어학시험 목록:\n영어: TOEIC, TOEFL, TEPS\n중국어: HSK\n일본어: JPT, JLPT\n프랑스어: DELF, DALF\n독일어: ZD, TESTDAF 등\n한자: 상공회의소한자시험, 한자능력검정 등',
+  '명사형': '명사형 어미 예시:\n✅ "...탁월한 성취를 보임."\n✅ "...적극적으로 참여하였음."\n✅ "...리더십을 발휘함."\n❌ "...탁월한 성취를 보인다."\n❌ "...적극적으로 참여하였다."',
+  'AI': '2026학년도부터 AI 생성 자료를 서술형 항목에 그대로 입력하는 것이 금지됩니다. 다만, 윤문 등 보조 수단으로 활용한 경우에는 최종 입력 전 학생의 실제 수행과의 부합 여부, 허위·과장 기재 여부, 유의사항 준수 여부를 반드시 확인해야 합니다.',
+};
+function quickAsk(q) {
+  document.getElementById('chatInput').value = q;
+  sendChat();
+}
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const messages = document.getElementById('chatMessages');
+  const now = new Date();
+  const t = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  messages.innerHTML += `<div class="msg user"><div class="msg-bubble">${q}</div><span class="msg-time">${t}</span></div>`;
+  messages.innerHTML += `<div class="msg ai" id="typing-msg"><div class="msg-bubble"><span class="typing"><span>●</span><span>●</span><span>●</span></span></div></div>`;
+  messages.scrollTop = messages.scrollHeight;
+  setTimeout(() => {
+    let ans = '죄송합니다, 해당 내용을 데이터베이스에서 찾지 못했습니다. 2026학년도 학교생활기록부 기재요령을 직접 참고해 주세요.';
+    for (const [key, val] of Object.entries(AI_RESPONSES)) {
+      if (q.includes(key)) { ans = val; break; }
+    }
+    const typing = document.getElementById('typing-msg');
+    if (typing) typing.remove();
+    messages.innerHTML += `<div class="msg ai"><div class="msg-bubble" style="white-space:pre-line">${ans}</div><span class="msg-time">${t}</span></div>`;
+    messages.scrollTop = messages.scrollHeight;
+  }, 900);
+}
+
+// ── Init ──
+document.getElementById('rpt-date').textContent = new Date().toLocaleDateString('ko-KR');
+// Default: show section 1
+showMainTab('check');
+document.getElementById('tab-check').style.display = 'flex';
+document.getElementById('tab-check').style.flexDirection = 'column';
+renderSection(1);
+updateProgress();
+</script>
+</body>
+</html>
